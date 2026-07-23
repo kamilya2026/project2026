@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Интерактивный тест: Циклы for и while в Python</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .question {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            transition: all 0.3s;
+        }
+
+        .question:hover {
+            border-color: #667eea;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.1);
+        }
+
+        .question.correct {
+            border-color: #4caf50;
+            background-color: #f1f8f4;
+        }
+
+        .question.incorrect {
+            border-color: #f44336;
+            background-color: #fef1f1;
+        }
+
+        .question-number {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .question-type {
+            display: inline-block;
+            background: #ff9800;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            margin-left: 10px;
+        }
+
+        .question-text {
+            font-size: 16px;
+            margin: 15px 0;
+            line-height: 1.6;
+            color: #333;
+        }
+
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            margin: 10px 0;
+            overflow-x: auto;
+            white-space: pre;
+        }
+
+        .options {
+            margin-top: 15px;
+        }
+
+        .option {
+            display: flex;
+            align-items: flex-start;
+            padding: 12px;
+            margin: 8px 0;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .option:hover {
+            background-color: #f5f5f5;
+            border-color: #667eea;
+        }
+
+        .option input[type="radio"],
+        .option input[type="checkbox"] {
+            margin-right: 12px;
+            margin-top: 3px;
+            cursor: pointer;
+        }
+
+        .option label {
+            cursor: pointer;
+            flex: 1;
+            line-height: 1.5;
+        }
+
+        .option.correct-answer {
+            background-color: #e8f5e9;
+            border-color: #4caf50;
+        }
+
+        .option.wrong-answer {
+            background-color: #ffebee;
+            border-color: #f44336;
+        }
+
+        .explanation {
+            margin-top: 15px;
+            padding: 12px;
+            background-color: #fff3cd;
+            border-left: 4px solid #ffc107;
+            border-radius: 4px;
+            display: none;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .explanation.show {
+            display: block;
+        }
+
+        .btn-submit {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+            margin-top: 30px;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-submit:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .results {
+            display: none;
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .results.show {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .results.high {
+            background: linear-gradient(135deg, #4caf50 0%, #45a049 100%);
+            color: white;
+        }
+
+        .results.sufficient {
+            background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
+            color: white;
+        }
+
+        .results.average {
+            background: linear-gradient(135deg, #ff9800 0%, #e65100 100%);
+            color: white;
+        }
+
+        .results.low {
+            background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);
+            color: white;
+        }
+
+        .score {
+            font-size: 48px;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        .level {
+            font-size: 24px;
+            margin: 15px 0;
+        }
+
+        .criteria {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f5f5f5;
+            border-radius: 12px;
+            text-align: left;
+        }
+
+        .criteria h3 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .criteria-item {
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .criteria-item.active {
+            background: #667eea;
+            color: white;
+            font-weight: bold;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s;
+        }
+
+        .console-output {
+            margin-top: 20px;
+            padding: 15px;
+            background: #1e1e1e;
+            color: #00ff00;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            max-height: 200px;
+            overflow-y: auto;
+            display: none;
+        }
+
+        .console-output.show {
+            display: block;
+        }
+
+        .btn-toggle-console {
+            background: #333;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+
+        .btn-toggle-console:hover {
+            background: #555;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🐍 Тест: Операторы циклов for и while</h1>
+            <p>База данных ЕНТ 2026 | 20 вопросов | Разные форматы</p>
+        </div>
+
+        <div class="content">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+
+            <form id="testForm">
+                <!-- Вопросы будут добавлены через JavaScript -->
+            </form>
+
+            <button type="button" class="btn-submit" id="submitBtn">Завершить тест</button>
+
+            <div class="results" id="results">
+                <div class="score" id="score"></div>
+                <div class="level" id="level"></div>
+                <div class="criteria" id="criteria"></div>
+            </div>
+
+            <button class="btn-toggle-console" id="toggleConsole">📟 Показать консоль</button>
+            <div class="console-output" id="consoleOutput"></div>
+        </div>
+    </div>
+
+    <script>
+        // База вопросов
+        const questions = [
+            {
+                id: 1,
+                type: 'single',
+                typeName: 'Один ответ',
+                text: 'Что будет выведено на экран в результате выполнения следующего кода?',
+                code: 'for i in range(3):\n    print(i, end=" ")',
+                options: ['1 2 3', '0 1 2', '0 1 2 3', '1 2'],
+                correct: 1,
+                explanation: 'Функция range(3) генерирует последовательность 0, 1, 2. Параметр end=" " выводит числа в одну строку через пробел.'
+            },
+            {
+                id: 2,
+                type: 'single',
+                typeName: 'Один ответ',
+                text: 'Определите значение переменной s после выполнения фрагмента программы:',
+                code: 's = 0\nx = 1\nwhile x < 4:\n    s = s + x\n    x = x + 1',
+                options: ['3', '4', '6', '10'],
+                correct: 2,
+                explanation: 'Цикл выполнится для x=1, 2, 3. Сумма: 0+1=1; 1+2=3; 3+3=6.'
+            },
+            {
+                id: 3,
+                type: 'single',
+                typeName: 'Один ответ',
+                text: 'Какое значение примет переменная n после выполнения кода?',
+                code: 'n = 0\nfor i in range(2, 10, 3):\n    n += i',
+                options: ['15', '12', '18', '9'],
+                correct: 0,
+                explanation: 'range(2, 10, 3) дает числа 2, 5, 8. Их сумма: 2+5+8 = 15.'
+            },
+            {
+                id: 4,
+                type: 'single',
+                typeName: 'Один ответ',
+                text: 'Что делает оператор break в теле цикла?',
+                options: [
+                    'Прерывает выполнение текущей итерации и переходит к следующей',
+                    'Полностью прерывает выполнение цикла и передает управление следующему за ним коду',
+                    'Завершает работу всей программы',
+                    'Возвращает управление в начало цикла'
+                ],
+                correct: 1,
+                explanation: 'Оператор break полностью прерывает выполнение цикла и передает управление следующему за циклом коду.'
+            },
+            {
+                id: 5,
+                type: 'single',
+                typeName: 'Один ответ',
+                text: 'Сколько раз выполнится тело цикла в следующем коде?',
+                code: 'x = 10\nwhile x > 0 and x % 2 != 0:\n    x -= 1',
+                options: ['10', '5', '0', '1'],
+                correct: 2,
+                explanation: 'Условие x % 2 != 0 означает "x нечетное". Так как начальное x = 10 (четное), условие while сразу ложно, цикл не выполнится ни разу.'
+            },
+            {
+                id: 6,
+                type: 'single',
+                typeName: 'Один ответ',
+                text: 'Что будет выведено на экран?',
+                code: 'for i in range(5):\n    if i == 3:\n        continue\n    print(i, end=" ")',
+                options: ['0 1 2 3 4', '0 1 2 4', '0 1 2', '3'],
+                correct: 1,
+                explanation: 'Оператор continue пропускает итерацию для i == 3, поэтому тройка не печатается.'
+            },
+            {
+                id: 7,
+                type: 'single',
+                typeName: 'Один ответ',
+                text: 'Какой из фрагментов кода выведет числа от 10 до 1 в убывающем порядке?',
+                options: [
+                    'for i in range(10, 0): print(i)',
+                    'for i in range(10, 1, -1): print(i)',
+                    'for i in range(10, 0, -1): print(i)',
+                    'for i in range(1, 11): print(10-i)'
+                ],
+                correct: 2,
+                explanation: 'range(10, 0, -1) генерирует числа от 10 до 1 с шагом -1.'
+            },
+            {
+                id: 8,
+                type: 'single',
+                typeName: 'Один ответ',
+                text: 'Что выведет следующий код с использованием блока else для цикла?',
+                code: 'for i in range(3):\n    pass\nelse:\n    print("Конец")',
+                options: [
+                    'Ошибку, так как else нельзя использовать с for',
+                    'Ничего не выведет',
+                    'Конец',
+                    'Конец Конец Конец'
+                ],
+                correct: 2,
+                explanation: 'Блок else в цикле выполняется всегда, если цикл не был прерван через break. Так как pass не прерывает цикл, выведется "Конец".'
+            },
+            {
+                id: 9,
+                type: 'multiple',
+                typeName: 'Несколько ответов',
+                text: 'Какие из перечисленных циклов являются бесконечными?',
+                options: [
+                    'while True: print("UNT")',
+                    'x = 5; while x > 0: print(x)',
+                    'for i in range(10): i = i + 1',
+                    'x = 0; while x < 10: pass'
+                ],
+                correct: [0, 1, 3],
+                explanation: 'В варианте A цикл всегда истинный. В варианте B нет изменения переменной x. В варианте D нет изменения x внутри while. Вариант C конечен, так как range создает конечную последовательность.'
+            },
+            {
+                id: 10,
+                type: 'multiple',
+                typeName: 'Несколько ответов',
+                text: 'Выберите все корректные способы перебора символов строки text = "Python":',
+                options: [
+                    'for i in text: print(i)',
+                    'for i in range(len(text)): print(text[i])',
+                    'for i in range(text): print(i)',
+                    'i = 0; while i < len(text): print(text[i]); i += 1'
+                ],
+                correct: [0, 1, 3],
+                explanation: 'Вариант C ошибочен, так как range() требует число, а не строку. Остальные варианты корректны.'
+            },
+            {
+                id: 11,
+                type: 'multiple',
+                typeName: 'Несколько ответов',
+                text: 'Какие операторы используются для управления ходом выполнения цикла (пропуска итерации или досрочного выхода)?',
+                options: ['break', 'continue', 'pass', 'return'],
+                correct: [0, 1],
+                explanation: 'break и continue — операторы управления циклом. pass — пустая операция, return — выход из функции.'
+            },
+            {
+                id: 12,
+                type: 'multiple',
+                typeName: 'Несколько ответов',
+                text: 'Выберите все фрагменты кода, которые в итоге выведут на экран число 10:',
+                code: 'A) s = 0\nfor i in range(5): s += i\nprint(s)\n\nB) s = 0\ni = 1\nwhile i <= 4: s += i; i += 1\nprint(s)\n\nC) s = 0\nfor i in range(1, 5): s += i\nprint(s)\n\nD) s = 10\nfor i in range(5): pass\nprint(s)',
+                options: ['Вариант A', 'Вариант B', 'Вариант C', 'Вариант D'],
+                correct: [0, 1, 2, 3],
+                explanation: 'Все варианты дают сумму 10: A) 0+1+2+3+4=10, B) 1+2+3+4=10, C) 1+2+3+4=10, D) s изначально равно 10.'
+            },
+            {
+                id: 13,
+                type: 'single',
+                typeName: 'Контекстный вопрос',
+                text: 'Ученик написал программу для вычисления факториала числа n. Какой код должен быть на месте пропуска?',
+                code: 'n = int(input())\nf = 1\nfor i in range(1, n + 1):\n    # Строка кода пропущена\nprint(f)',
+                options: ['f = f * i', 'f = f + i', 'f = i * i', 'f = f * n'],
+                correct: 0,
+                explanation: 'Факториал — это произведение чисел от 1 до n. Правильный код: f = f * i.'
+            },
+            {
+                id: 14,
+                type: 'single',
+                typeName: 'Контекстный вопрос',
+                text: 'Дан список чисел. Необходимо найти количество четных чисел. Что произойдет, если в теле if добавить оператор break?',
+                code: 'numbers = [2, 4, 5, 6, 9, 12]\ncount = 0\nfor num in numbers:\n    if num % 2 == 0:\n        count += 1\n        break',
+                options: [
+                    'Программа будет работать так же',
+                    'Программа найдет только первое четное число и прервет цикл, count будет равен 1',
+                    'Программа выдаст ошибку синтаксиса',
+                    'Программа будет считать только нечетные числа'
+                ],
+                correct: 1,
+                explanation: 'break внутри if прервет цикл for при нахождении первого четного числа.'
+            },
+            {
+                id: 15,
+                type: 'single',
+                typeName: 'Контекстный вопрос',
+                text: 'Какое минимальное значение должно быть у переменной x, чтобы цикл выполнился ровно 3 раза?',
+                code: 'x = int(input())\ncount = 0\nwhile x > 0:\n    x = x // 2\n    count += 1',
+                options: ['4', '5', '8', '10'],
+                correct: 0,
+                explanation: 'Трассировка для x=4: 1 шаг x=2, 2 шаг x=1, 3 шаг x=0. Итого 3 раза.'
+            },
+            {
+                id: 16,
+                type: 'single',
+                typeName: 'Контекстный вопрос',
+                text: 'Чему будет равно значение переменной count после выполнения кода?',
+                code: 'count = 0\nfor i in range(3):\n    for j in range(i + 1):\n        count += 1',
+                options: ['3', '4', '6', '9'],
+                correct: 2,
+                explanation: 'Внешний цикл для i=0,1,2. Внутренний для j выполняется j+1 раз. i=0 -> 1 раз; i=1 -> 2 раза; i=2 -> 3 раза. Сумма: 1+2+3 = 6.'
+            },
+            {
+                id: 17,
+                type: 'single',
+                typeName: 'Контекстный вопрос',
+                text: 'Как можно оптимизировать этот код для поиска делителей числа n?',
+                code: 'n = int(input())\nfor i in range(1, n + 1):\n    if n % i == 0:\n        print(i)',
+                options: [
+                    'Заменить for на while',
+                    'Изменить range(1, n + 1) на range(1, int(n**0.5) + 1) и выводить также n // i',
+                    'Добавить break после первого делителя',
+                    'Использовать continue внутри цикла'
+                ],
+                correct: 1,
+                explanation: 'Делители можно искать до квадратного корня из числа, это классическая оптимизация алгоритма.'
+            },
+            {
+                id: 18,
+                type: 'single',
+                typeName: 'Контекстный вопрос',
+                text: 'Какую задачу решает данный фрагмент кода?',
+                code: 'word = "Алматы"\nresult = ""\nfor i in range(len(word) - 1, -1, -1):\n    result += word[i]',
+                options: [
+                    'Подсчитывает количество гласных в слове',
+                    'Удаляет последнюю букву из слова',
+                    'Записывает слово в обратном порядке (переворачивает его)',
+                    'Заменяет все буквы на заглавные'
+                ],
+                correct: 2,
+                explanation: 'Цикл идет от последнего индекса до нулевого с шагом -1, собирая строку в обратном порядке.'
+            },
+            {
+                id: 19,
+                type: 'single',
+                typeName: 'Контекстный вопрос',
+                text: 'Что выведет программа, если в месте пропуска ничего не написать?',
+                code: 's = 0\ni = 1\nwhile i <= 5:\n    s += i\n    # Пропуск\nprint(s)',
+                options: ['15', '0', '1', 'Программа зациклится (бесконечный цикл)'],
+                correct: 3,
+                explanation: 'Если не изменять i внутри while, условие i <= 5 всегда будет истинным, произойдет зацикливание.'
+            },
+            {
+                id: 20,
+                type: 'single',
+                typeName: 'Контекстный вопрос',
+                text: 'Что будет выведено на экран?',
+                code: 'for i in range(5):\n    if i == 2:\n        break\n    print(i, end=" ")\nelse:\n    print("Готово")',
+                options: ['0 1 Готово', '0 1 2 Готово', '0 1', '0 1 2'],
+                correct: 2,
+                explanation: 'Когда i становится равным 2, срабатывает break. Цикл прерывается. Блок else для цикла не выполняется, если выход был через break. Выведется только 0 и 1.'
+            }
+        ];
+
+        // Глобальные переменные
+        let userAnswers = {};
+        let consoleLogs = [];
+
+        // Инициализация
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('🚀 Тест загружен. Начало работы...');
+            addConsoleLog('Тест инициализирован', 'info');
+            renderQuestions();
+            setupEventListeners();
+            updateProgress();
+        });
+
+        // Рендеринг вопросов
+        function renderQuestions() {
+            const form = document.getElementById('testForm');
+            
+            questions.forEach((q, index) => {
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'question';
+                questionDiv.id = `question-${q.id}`;
+                
+                let html = `
+                    <span class="question-number">Вопрос ${q.id}</span>
+                    <span class="question-type">${q.typeName}</span>
+                    <div class="question-text">${q.text}</div>
+                `;
+                
+                if (q.code) {
+                    html += `<div class="code-block">${q.code}</div>`;
+                }
+                
+                html += '<div class="options">';
+                
+                q.options.forEach((option, optIndex) => {
+                    const inputType = q.type === 'multiple' ? 'checkbox' : 'radio';
+                    const inputName = q.type === 'multiple' ? `q${q.id}[]` : `q${q.id}`;
+                    
+                    html += `
+                        <div class="option" data-question="${q.id}" data-option="${optIndex}">
+                            <input type="${inputType}" name="${inputName}" id="q${q.id}_opt${optIndex}" value="${optIndex}">
+                            <label for="q${q.id}_opt${optIndex}">${String.fromCharCode(65 + optIndex)}) ${option}</label>
+                        </div>
+                    `;
+                });
+                
+                html += '</div>';
+                html += `<div class="explanation" id="explanation-${q.id}"><strong>Пояснение:</strong> ${q.explanation}</div>`;
+                
+                questionDiv.innerHTML = html;
+                form.appendChild(questionDiv);
+            });
+        }
+
+        // Настройка обработчиков событий
+        function setupEventListeners() {
+            // Обработка выбора ответов
+            document.querySelectorAll('.option').forEach(option => {
+                option.addEventListener('click', function() {
+                    const questionId = parseInt(this.dataset.question);
+                    const optionIndex = parseInt(this.dataset.option);
+                    const question = questions.find(q => q.id === questionId);
+                    
+                    if (question.type === 'single') {
+                        // Для одиночного выбора
+                        document.querySelectorAll(`[data-question="${questionId}"]`).forEach(opt => {
+                            opt.querySelector('input').checked = false;
+                        });
+                        this.querySelector('input').checked = true;
+                        userAnswers[questionId] = optionIndex;
+                    } else {
+                        // Для множественного выбора
+                        const checkbox = this.querySelector('input');
+                        checkbox.checked = !checkbox.checked;
+                        
+                        if (!userAnswers[questionId]) {
+                            userAnswers[questionId] = [];
+                        }
+                        
+                        if (checkbox.checked) {
+                            userAnswers[questionId].push(optionIndex);
+                        } else {
+                            userAnswers[questionId] = userAnswers[questionId].filter(i => i !== optionIndex);
+                        }
+                    }
+                    
+                    updateProgress();
+                    addConsoleLog(`Вопрос ${questionId}: выбран ответ`, 'info');
+                });
+            });
+            
+            // Кнопка завершения теста
+            document.getElementById('submitBtn').addEventListener('click', submitTest);
+            
+            // Кнопка консоли
+            document.getElementById('toggleConsole').addEventListener('click', toggleConsole);
+        }
+
+        // Обновление прогресс-бара
+        function updateProgress() {
+            const answered = Object.keys(userAnswers).length;
+            const total = questions.length;
+            const percentage = (answered / total) * 100;
+            document.getElementById('progressFill').style.width = `${percentage}%`;
+        }
+
+        // Отправка теста
+        function submitTest() {
+            const answered = Object.keys(userAnswers).length;
+            
+            if (answered < questions.length) {
+                const confirm_submit = confirm(`Вы ответили на ${answered} из ${questions.length} вопросов. Завершить тест?`);
+                if (!confirm_submit) return;
+            }
+            
+            addConsoleLog('Тест завершен. Подсчет результатов...', 'info');
+            
+            let score = 0;
+            const results = [];
+            
+            questions.forEach(q => {
+                const userAnswer = userAnswers[q.id];
+                let isCorrect = false;
+                
+                if (q.type === 'single') {
+                    isCorrect = userAnswer === q.correct;
+                } else {
+                    if (Array.isArray(userAnswer) && Array.isArray(q.correct)) {
+                        isCorrect = userAnswer.length === q.correct.length && 
+                                   userAnswer.every(a => q.correct.includes(a));
+                    }
+                }
+                
+                if (isCorrect) score++;
+                
+                results.push({
+                    questionId: q.id,
+                    isCorrect: isCorrect,
+                    userAnswer: userAnswer,
+                    correctAnswer: q.correct
+                });
+                
+                // Визуальная обратная связь
+                const questionDiv = document.getElementById(`question-${q.id}`);
+                questionDiv.classList.add(isCorrect ? 'correct' : 'incorrect');
+                
+                // Показ правильных/неправильных ответов
+                document.querySelectorAll(`[data-question="${q.id}"]`).forEach((opt, idx) => {
+                    if (q.type === 'single') {
+                        if (idx === q.correct) {
+                            opt.classList.add('correct-answer');
+                        } else if (idx === userAnswer && !isCorrect) {
+                            opt.classList.add('wrong-answer');
+                        }
+                    } else {
+                        if (q.correct.includes(idx)) {
+                            opt.classList.add('correct-answer');
+                        }
+                        if (Array.isArray(userAnswer) && userAnswer.includes(idx) && !q.correct.includes(idx)) {
+                            opt.classList.add('wrong-answer');
+                        }
+                    }
+                });
+                
+                // Показать пояснение
+                document.getElementById(`explanation-${q.id}`).classList.add('show');
+                
+                addConsoleLog(`Вопрос ${q.id}: ${isCorrect ? '✓ Правильно' : '✗ Неправильно'}`, isCorrect ? 'success' : 'error');
+            });
+            
+            // Показать результаты
+            showResults(score, results);
+            
+            // Отключить форму
+            document.getElementById('submitBtn').disabled = true;
+            document.querySelectorAll('input').forEach(input => input.disabled = true);
+            
+            // Прокрутка к результатам
+            setTimeout(() => {
+                document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 300);
+        }
+
+        // Отображение результатов
+        function showResults(score, results) {
+            const resultsDiv = document.getElementById('results');
+            const scoreDiv = document.getElementById('score');
+            const levelDiv = document.getElementById('level');
+            const criteriaDiv = document.getElementById('criteria');
+            
+            scoreDiv.textContent = `${score} / 20`;
+            
+            let level = '';
+            let levelClass = '';
+            
+            if (score >= 18) {
+                level = '🟢 Высокий уровень';
+                levelClass = 'high';
+            } else if (score >= 14) {
+                level = '🟡 Достаточный уровень';
+                levelClass = 'sufficient';
+            } else if (score >= 10) {
+                level = '🟠 Средний уровень';
+                levelClass = 'average';
+            } else {
+                level = '🔴 Низкий уровень';
+                levelClass = 'low';
+            }
+            
+            levelDiv.textContent = level;
+            resultsDiv.className = `results show ${levelClass}`;
+            
+            criteriaDiv.innerHTML = `
+                <h3>📊 Критерии оценивания:</h3>
+                <div class="criteria-item ${score >= 18 ? 'active' : ''}">18-20 правильных ответов — Высокий уровень</div>
+                <div class="criteria-item ${score >= 14 && score < 18 ? 'active' : ''}">14-17 правильных ответов — Достаточный уровень</div>
+                <div class="criteria-item ${score >= 10 && score < 14 ? 'active' : ''}">10-13 правильных ответов — Средний уровень</div>
+                <div class="criteria-item ${score < 10 ? 'active' : ''}">0-9 правильных ответов — Низкий уровень</div>
+            `;
+            
+            addConsoleLog(`Результат: ${score}/20 (${level})`, 'success');
+        }
+
+        // Консоль
+        function addConsoleLog(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const log = `[${timestamp}] ${message}`;
+            consoleLogs.push(log);
+            
+            const consoleDiv = document.getElementById('consoleOutput');
+            const logElement = document.createElement('div');
+            logElement.textContent = log;
+            
+            if (type === 'success') logElement.style.color = '#00ff00';
+            else if (type === 'error') logElement.style.color = '#ff4444';
+            else if (type === 'warning') logElement.style.color = '#ffaa00';
+            
+            consoleDiv.appendChild(logElement);
+            consoleDiv.scrollTop = consoleDiv.scrollHeight;
+            
+            // Также выводим в браузерную консоль
+            console.log(`[ТЕСТ] ${message}`);
+        }
+
+        function toggleConsole() {
+            const consoleDiv = document.getElementById('consoleOutput');
+            consoleDiv.classList.toggle('show');
+            const btn = document.getElementById('toggleConsole');
+            btn.textContent = consoleDiv.classList.contains('show') ? '📟 Скрыть консоль' : '📟 Показать консоль';
+        }
+    </script>
+</body>
+</html>
